@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- GANTI: judul tab browser -->
+  <title>Selamat Ulang Tahun, Apip!</title>
+  <!-- Font: Fredoka (judul), Nunito (isi/UI), Caveat (aksen tulisan tangan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Partikel latar belakang interaktif -->
+  <canvas id="bgParticles" class="bg-particles" aria-hidden="true"></canvas>
+
+  <!-- Musik latar (YouTube).
+       GANTI: kalau mau ganti lagu, ubah youtubeVideoId di script.js (bagian CONFIG).
+       Lagu sekarang: https://youtu.be/y42AcCJ1Hps?si=klI_-Gx1c-hutil5 -->
+  <div class="yt-music" aria-hidden="true">
+    <div id="ytPlayer"></div>
+  </div>
+  <button id="muteBtn" class="mute" aria-label="Putar atau bisukan musik" title="Putar musik">♫</button>
+
+  <!-- 1. HERO -->
+  <section id="hero" class="screen">
+    <p class="kecil hero-in" style="--d:.2s">another 365 day trip around the sun</p>
+    <h1 class="script hero-in" style="--d:.9s" id="heroNama"></h1>
+    <p class="serif hero-in" style="--d:1.6s" id="heroUmur"></p>
+    <button id="mulaiBtn" class="btn hero-in" style="--d:2.3s">Buka Kejutan</button>
+  </section>
+
+  <!-- 2. SURAT -->
+  <section id="surat" class="screen reveal on">
+    <button id="amplop" class="amplop" aria-label="Buka surat">
+      <span class="flap"></span><span class="badan"></span><span class="hati">❤</span>
+    </button>
+    <p class="kecil" id="petunjuk">Ketuk amplopnya</p>
+    <article id="kartu" class="kartu"><div id="isiSurat"></div></article>
+  </section>
+
+  <!-- 3. SECRET UNLOCK (KEJUTAN RAHASIA) -->
+  <section id="secret" class="screen reveal on">
+    <!-- GANTI: judul bagian ini kalau mau -->
+    <h2 class="script">Kejutan Rahasia</h2>
+    <!-- GANTI: kalimat pembuka bagian ini kalau mau -->
+    <p class="kecil secret-sub">Ada satu pesan spesial yang cuma bisa dibuka pakai kode rahasia.</p>
+
+    <div class="secret-wrap">
+      <div class="vault-card" id="vaultCard">
+        <div class="vault-top">
+          <div class="vault-icon" id="vaultIcon" aria-hidden="true">
+            <span class="vault-shackle"></span>
+            <span class="vault-body">🔒</span>
+          </div>
+          <p class="vault-label" id="vaultLabel">Terkunci</p>
+        </div>
+
+        <!-- GANTI: teks petunjuk juga bisa diubah di script.js (CONFIG.secretHint) -->
+        <p class="kecil secret-hint" id="secretHint">Petunjuk: Tanggal jadian kita (DDMMYY)</p>
+
+        <form id="secretForm" class="secret-form" autocomplete="off">
+          <label class="sr-only" for="secretPin">Masukkan PIN rahasia</label>
+          <input id="secretPin" class="secret-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Masukkan 6 digit PIN" aria-describedby="secretFeedback secretHint">
+          <button type="submit" class="btn secret-btn">Buka Kejutan</button>
+        </form>
+
+        <p id="secretFeedback" class="secret-feedback kecil" aria-live="polite"></p>
+
+        <!-- Konten rahasia (muncul setelah PIN benar). GANTI isinya di script.js (CONFIG.secret...) -->
+        <div id="secretContent" class="secret-content" aria-hidden="true">
+          <p class="secret-badge">Rahasia Terbuka</p>
+          <h3 id="secretTitle" class="secret-title"></h3>
+          <p id="secretMessage" class="secret-message"></p>
+          <figure id="secretFigure" class="secret-figure" hidden>
+            <img id="secretImage" class="secret-image" alt="Foto rahasia" loading="lazy">
+            <figcaption id="secretCaption" class="kecil"></figcaption>
+          </figure>
+          <div id="secretCoupon" class="secret-coupon" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. GALERI -->
+  <section id="galeri" class="screen reveal on">
+    <h2 class="script">Kenangan Kita</h2>
+    <p class="kecil galeri-note">Foto & momen kecil yang selalu hidup</p>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- 5. WRAPPED MINI (STORY CARDS) -->
+  <section id="wrapped" class="screen reveal on">
+    <!-- GANTI: judul/teks pembuka bagian ini kalau mau -->
+    <h2 class="script">Wrapped Mini</h2>
+    <p class="kecil wrapped-sub">Sedikit rangkuman cerita kita, versi mini.</p>
+
+    <div class="wrapped-wrap">
+      <div class="wrapped-card" id="wrappedCard">
+        <!-- Progress bar / indikator kartu (otomatis dari jumlah kartu di script.js) -->
+        <div class="wrapped-progress" id="wrappedProgress" aria-label="Progress kartu"></div>
+
+        <!-- Isi kartu (diisi otomatis dari array WRAPPED_CARDS di script.js) -->
+        <div class="wrapped-slide" id="wrappedSlide" aria-live="polite">
+          <p class="wrapped-label" id="wrappedLabel"></p>
+          <h3 class="wrapped-headline" id="wrappedHeadline"></h3>
+          <p class="wrapped-desc" id="wrappedDesc"></p>
+          <p class="wrapped-quote" id="wrappedQuote" hidden></p>
+          <div class="wrapped-vibe" id="wrappedVibe" hidden></div>
+        </div>
+
+        <div class="wrapped-nav">
+          <button type="button" id="wrappedPrev" class="btn btn-ghost wrapped-nav-btn">Sebelumnya</button>
+          <span class="wrapped-counter kecil" id="wrappedCounter">1 / 4</span>
+          <button type="button" id="wrappedNext" class="btn wrapped-nav-btn">Berikutnya</button>
+        </div>
+      </div>
+      <!-- GANTI: isi tiap kartu ada di script.js (array WRAPPED_CARDS) -->
+    </div>
+  </section>
+
+  <!-- 6. ALASAN KENAPA SAYANG (INTERAKTIF) -->
+  <section id="alasan" class="screen reveal on">
+    <!-- GANTI: judul bagian ini kalau mau -->
+    <h2 class="script">Alasan Kecil Kenapa Aku Sayang Kamu</h2>
+    <!-- GANTI: kalimat pembuka bagian ini kalau mau -->
+    <p class="kecil alasan-sub">Hal-hal sederhana yang selalu bikin aku jatuh hati lagi.</p>
+
+    <div class="alasan-wrap">
+      <div class="alasan-card" id="alasanCard" aria-live="polite">
+        <div class="alasan-top">
+          <span class="alasan-emoji" id="alasanEmoji">💗</span>
+          <!-- Nomor urut otomatis (contoh: 01 / 07) -->
+          <span class="alasan-count" id="alasanCount">01 / 07</span>
+        </div>
+        <!-- GANTI: isi alasan ada di script.js (array ALASAN) -->
+        <p class="alasan-text" id="alasanText">Memuat alasan...</p>
+      </div>
+
+      <!-- Catatan kecil hangat di bawah kartu (berubah otomatis) -->
+      <p class="kecil alasan-note" id="alasanNote"></p>
+
+      <div class="alasan-actions">
+        <button id="nextAlasanBtn" class="btn">Buka Alasan Berikutnya</button>
+        <button id="shuffleAlasanBtn" class="btn btn-ghost">Acak Alasan</button>
+      </div>
+
+      <button id="toggleListBtn" class="alasan-toggle" aria-expanded="false" aria-controls="alasanList">Lihat semua alasan</button>
+
+      <!-- Daftar semua alasan (dibuka/tutup) -->
+      <div id="alasanList" class="alasan-list" hidden></div>
+    </div>
+  </section>
+
+  <!-- 7. MINI GAME: CATCH THE LOVE -->
+  <section id="game" class="screen reveal on">
+    <h2 class="script">Catch the Love</h2>
+    <p class="kecil game-sub">Tangkap hati, kue, dan kado yang jatuh sebelum waktunya habis!</p>
+
+    <div class="game-wrap">
+      <div class="game-hud">
+        <div class="hud-item"><span class="hud-label">Skor</span><strong id="score">0</strong></div>
+        <div class="hud-item"><span class="hud-label">Waktu</span><strong id="timeLeft">30</strong></div>
+        <div class="hud-item"><span class="hud-label">Target</span><strong id="targetScore">120</strong></div>
+      </div>
+
+      <div class="game-area" id="gameArea">
+        <canvas id="gameCanvas" width="480" height="640" aria-label="Game tangkap kejutan ulang tahun" role="img"></canvas>
+
+        <!-- Overlay mulai / selesai -->
+        <div id="gameOverlay" class="game-overlay">
+          <div class="overlay-card">
+            <p class="overlay-emoji">🎂</p>
+            <h3 id="overlayTitle">Siap Main?</h3>
+            <p id="overlayText" class="kecil">Geser keranjang untuk menangkap kejutan. Kumpulkan skor sebanyak-banyaknya!</p>
+            <button id="startGameBtn" class="btn">Mulai Main</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="kecil game-controls-hint">HP: geser jari kiri/kanan. Laptop: mouse atau tombol ← → / A D</p>
+    </div>
+
+    <!-- Kado rahasia (terkunci sampai game selesai) -->
+    <div id="rewardCard" class="reward-card locked" aria-live="polite">
+      <div class="reward-lock" id="rewardLock">
+        <span class="lock-icon">🔒</span>
+        <span>Kado Rahasia masih terkunci</span>
+        <span class="kecil">Mainkan game untuk membukanya</span>
+      </div>
+      <div class="reward-inner" id="rewardInner">
+        <p class="reward-badge">Kado Rahasia Terbuka!</p>
+        <h3 id="rewardTitle" class="reward-title"></h3>
+        <p id="rewardMsg" class="reward-msg"></p>
+        <div class="voucher" id="rewardCoupon"></div>
+        <p id="rewardNote" class="kecil reward-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. KUE + TIUP LILIN (MIKROFON) -->
+  <section id="kue" class="screen reveal on">
+    <h2 class="script">Make a Wish</h2>
+    <p class="kecil kue-sub">Tutup mata, buat harapan, lalu tiup lilinnya</p>
+    <div class="cake" id="cake">
+      <div class="l3"><i class="candle"><b class="flame"></b><b class="smoke"></b></i><i class="candle"><b class="flame"></b><b class="smoke"></b></i><i class="candle"><b class="flame"></b><b class="smoke"></b></i></div>
+      <div class="l2"></div><div class="l1"></div><div class="plate"></div>
+    </div>
+    <div class="mic-controls">
+      <button id="micBtn" class="btn">Aktifkan Mikrofon &amp; Tiup Lilin</button>
+      <button id="tiupBtn" class="btn btn-ghost">Klik untuk Tiup</button>
+      <p id="micStatus" class="kecil mic-status" aria-live="polite">Kamu bisa tiup lewat mikrofon, atau pakai tombol cadangan.</p>
+      <div class="meter" aria-hidden="true"><span id="meterFill" class="meter-fill"></span></div>
+    </div>
+    <p id="harapan" class="serif harapan"></p>
+    <p class="kecil" id="pengirim"></p>
+  </section>
+
+  <!-- 9. DIGITAL POSTCARD (BALASAN VIA WHATSAPP) -->
+  <section id="postcard" class="screen reveal on">
+    <!-- GANTI: judul/teks pembuka bagian ini kalau mau -->
+    <h2 class="script">Kirim Balasan Manis</h2>
+    <p class="kecil postcard-sub">Tulis sedikit pesan buat Amei, nanti langsung kebuka di WhatsApp.</p>
+
+    <div class="postcard-wrap">
+      <div class="postcard-card">
+        <div class="postcard-top">
+          <span class="postcard-stamp" aria-hidden="true">
+            <span class="stamp-inner">HBD<br><small>FOR YOU</small></span>
+          </span>
+          <div class="postcard-head">
+            <p class="postcard-label">DIGITAL POSTCARD</p>
+            <p class="kecil postcard-to">Untuk: Amei 🤍</p>
+          </div>
+        </div>
+
+        <p class="kecil postcard-prompt">Pilih reaksi cepat, atau tulis pesanmu sendiri:</p>
+        <div class="quick-replies" id="quickReplies" aria-label="Pilihan reaksi cepat">
+          <!-- GANTI: teks tombol cepat bisa diubah di sini -->
+          <button type="button" class="chip" data-msg="Suka banget sama websitenya! 😍">Suka banget sama websitenya! 😍</button>
+          <button type="button" class="chip" data-msg="Makasih banyak sayang! 🤍">Makasih banyak sayang! 🤍</button>
+          <button type="button" class="chip" data-msg="Ayo jalan & makan enak! 🍽️">Ayo jalan &amp; makan enak! 🍽️</button>
+        </div>
+
+        <label class="sr-only" for="replyMessage">Pesan balasan kamu</label>
+        <textarea id="replyMessage" class="postcard-textarea" rows="5" placeholder="Tulis pesan balasanmu di sini..."></textarea>
+
+        <div class="postcard-actions">
+          <button type="button" id="sendWaBtn" class="btn postcard-send">
+            <span class="wa-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" focusable="false" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44ZM12.07 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.64-.24-.38a9.85 9.85 0 0 1-1.52-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.98 2.9a9.8 9.8 0 0 1 2.9 6.99c0 5.45-4.44 9.9-9.88 9.9Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.66.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.66-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.2 3.07.15.2 2.09 3.2 5.07 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+            </span>
+            Kirim Balasan ke WhatsApp
+          </button>
+          <p id="waFeedback" class="kecil postcard-feedback" aria-live="polite"></p>
+        </div>
+
+        <p class="kecil postcard-note">Pesan akan dibuka di WhatsApp (kamu bisa edit dulu sebelum kirim).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confetti ringan via CDN (versi dikunci) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
